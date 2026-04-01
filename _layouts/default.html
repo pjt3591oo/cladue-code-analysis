@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page.title }} | {{ site.title }}</title>
+  <meta name="description" content="{{ page.description | default: site.description }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  {% seo %}
+  <style>
+    /* ===== CSS Reset & Base ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ===== Scrollbar ===== */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0d1117; }
+    ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #484f58; }
+
+    /* ===== Top Navigation Bar ===== */
+    .topnav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 56px;
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 1000;
+    }
+    .topnav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .topnav-logo {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #e6edf3;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .topnav-logo:hover { color: #58a6ff; }
+    .topnav-logo svg {
+      width: 24px;
+      height: 24px;
+      vertical-align: middle;
+      margin-right: 8px;
+      fill: #e6edf3;
+    }
+    .topnav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .topnav-link {
+      color: #8b949e;
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .topnav-link:hover { color: #e6edf3; }
+    .topnav-link svg {
+      width: 20px;
+      height: 20px;
+      vertical-align: middle;
+      fill: currentColor;
+    }
+    .hamburger {
+      display: none;
+      background: none;
+      border: none;
+      color: #e6edf3;
+      cursor: pointer;
+      padding: 4px;
+      line-height: 1;
+    }
+    .hamburger svg { width: 24px; height: 24px; fill: currentColor; }
+
+    /* ===== Layout Grid ===== */
+    .layout {
+      display: flex;
+      margin-top: 56px;
+      min-height: calc(100vh - 56px);
+    }
+
+    /* ===== Sidebar ===== */
+    .sidebar {
+      width: 280px;
+      min-width: 280px;
+      background: #0d1117;
+      border-right: 1px solid #30363d;
+      position: fixed;
+      top: 56px;
+      bottom: 0;
+      left: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px 0;
+      z-index: 900;
+      transition: transform 0.3s ease;
+    }
+    .sidebar-section {
+      margin-bottom: 4px;
+    }
+    .sidebar-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #8b949e;
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.2s;
+    }
+    .sidebar-section-header:hover { color: #e6edf3; }
+    .sidebar-section-header .chevron {
+      transition: transform 0.2s;
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+    .sidebar-section.collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+    .sidebar-section.collapsed .sidebar-links {
+      display: none;
+    }
+    .sidebar-links {
+      list-style: none;
+      padding: 0 0 8px 0;
+    }
+    .sidebar-links li { margin: 0; }
+    .sidebar-links a {
+      display: block;
+      padding: 6px 20px 6px 32px;
+      color: #8b949e;
+      text-decoration: none;
+      font-size: 0.875rem;
+      line-height: 1.5;
+      border-left: 3px solid transparent;
+      transition: all 0.15s;
+    }
+    .sidebar-links a:hover {
+      color: #e6edf3;
+      background: #161b22;
+    }
+    .sidebar-links a.active {
+      color: #58a6ff;
+      border-left-color: #1f6feb;
+      background: rgba(56, 139, 253, 0.08);
+      font-weight: 500;
+    }
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 899;
+    }
+
+    /* ===== Main Content ===== */
+    .main-wrapper {
+      flex: 1;
+      margin-left: 280px;
+      margin-right: 240px;
+      min-width: 0;
+    }
+    .main-content {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 32px 80px;
+    }
+
+    /* ===== Right TOC ===== */
+    .toc-sidebar {
+      width: 240px;
+      min-width: 240px;
+      position: fixed;
+      top: 56px;
+      right: 0;
+      bottom: 0;
+      overflow-y: auto;
+      padding: 24px 16px;
+      border-left: 1px solid #30363d;
+      background: #0d1117;
+      z-index: 800;
+    }
+    .toc-sidebar-header {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #8b949e;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #21262d;
+    }
+    .toc-sidebar ul {
+      list-style: none;
+      padding: 0;
+    }
+    .toc-sidebar li {
+      margin: 0;
+    }
+    .toc-sidebar a {
+      display: block;
+      padding: 3px 8px;
+      color: #8b949e;
+      text-decoration: none;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      border-left: 2px solid transparent;
+      transition: all 0.15s;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .toc-sidebar a:hover {
+      color: #e6edf3;
+    }
+    .toc-sidebar a.toc-active {
+      color: #58a6ff;
+      border-left-color: #1f6feb;
+    }
+    .toc-sidebar .toc-h3 { padding-left: 20px; }
+    .toc-sidebar .toc-h4 { padding-left: 32px; font-size: 0.75rem; }
+
+    /* ===== Markdown Content Styling ===== */
+    .main-content h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #e6edf3;
+      margin: 0 0 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #21262d;
+      line-height: 1.3;
+    }
+    .main-content h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #e6edf3;
+      margin: 40px 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #21262d;
+      line-height: 1.35;
+    }
+    .main-content h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #e6edf3;
+      margin: 32px 0 12px;
+      line-height: 1.4;
+    }
+    .main-content h4 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #c9d1d9;
+      margin: 24px 0 8px;
+    }
+    .main-content h5, .main-content h6 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #8b949e;
+      margin: 20px 0 8px;
+    }
+    .main-content p {
+      margin: 0 0 16px;
+      color: #c9d1d9;
+    }
+    .main-content a {
+      color: #58a6ff;
+      text-decoration: none;
+    }
+    .main-content a:hover {
+      text-decoration: underline;
+    }
+    .main-content strong { color: #e6edf3; font-weight: 600; }
+    .main-content em { color: #c9d1d9; }
+
+    .main-content ul, .main-content ol {
+      margin: 0 0 16px 24px;
+      color: #c9d1d9;
+    }
+    .main-content li {
+      margin-bottom: 4px;
+    }
+    .main-content li > ul, .main-content li > ol {
+      margin-top: 4px;
+      margin-bottom: 4px;
+    }
+
+    .main-content blockquote {
+      margin: 0 0 16px;
+      padding: 12px 16px;
+      border-left: 4px solid #1f6feb;
+      background: rgba(56, 139, 253, 0.06);
+      color: #8b949e;
+      border-radius: 0 6px 6px 0;
+    }
+    .main-content blockquote p { margin-bottom: 0; color: #8b949e; }
+
+    .main-content img {
+      max-width: 100%;
+      border-radius: 6px;
+      border: 1px solid #30363d;
+    }
+
+    .main-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 16px;
+      font-size: 0.9rem;
+      overflow-x: auto;
+      display: block;
+    }
+    .main-content thead { background: #161b22; }
+    .main-content th, .main-content td {
+      padding: 8px 12px;
+      border: 1px solid #30363d;
+      text-align: left;
+    }
+    .main-content th { font-weight: 600; color: #e6edf3; }
+    .main-content td { color: #c9d1d9; }
+    .main-content tr:nth-child(even) { background: rgba(22, 27, 34, 0.5); }
+
+    .main-content hr {
+      border: none;
+      height: 1px;
+      background: #21262d;
+      margin: 32px 0;
+    }
+
+    /* ===== Code Blocks ===== */
+    .main-content code {
+      font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.85em;
+    }
+    .main-content p > code,
+    .main-content li > code,
+    .main-content td > code,
+    .main-content h1 > code,
+    .main-content h2 > code,
+    .main-content h3 > code,
+    .main-content h4 > code {
+      background: #161b22;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid #30363d;
+      color: #e6edf3;
+      font-size: 0.85em;
+    }
+    .main-content pre {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 16px;
+      overflow-x: auto;
+      margin: 0 0 16px;
+      line-height: 1.5;
+    }
+    .main-content pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: 0.85rem;
+      color: #e6edf3;
+    }
+
+    /* ===== Rouge Syntax Highlighting (GitHub Dark) ===== */
+    .highlight .c, .highlight .cm, .highlight .c1, .highlight .cs { color: #8b949e; font-style: italic; }
+    .highlight .k, .highlight .kd, .highlight .kn, .highlight .kp, .highlight .kr, .highlight .kt { color: #ff7b72; }
+    .highlight .kc { color: #79c0ff; }
+    .highlight .s, .highlight .sb, .highlight .sc, .highlight .sd, .highlight .s2, .highlight .sh, .highlight .s1 { color: #a5d6ff; }
+    .highlight .si, .highlight .sx { color: #a5d6ff; }
+    .highlight .sr { color: #7ee787; }
+    .highlight .se { color: #79c0ff; }
+    .highlight .nn, .highlight .nc, .highlight .no { color: #ffa657; }
+    .highlight .na, .highlight .nb { color: #79c0ff; }
+    .highlight .nf, .highlight .nx { color: #d2a8ff; }
+    .highlight .ni { color: #e6edf3; }
+    .highlight .nt { color: #7ee787; }
+    .highlight .nv, .highlight .vi, .highlight .vg, .highlight .vc { color: #ffa657; }
+    .highlight .o, .highlight .ow { color: #ff7b72; }
+    .highlight .p { color: #e6edf3; }
+    .highlight .mi, .highlight .mf, .highlight .mh, .highlight .mo, .highlight .il { color: #79c0ff; }
+    .highlight .dl { color: #a5d6ff; }
+    .highlight .ss { color: #79c0ff; }
+    .highlight .err { color: #f85149; }
+
+    /* ===== Footer ===== */
+    .site-footer {
+      border-top: 1px solid #21262d;
+      padding: 24px 32px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #484f58;
+    }
+    .site-footer a { color: #58a6ff; text-decoration: none; }
+    .site-footer a:hover { text-decoration: underline; }
+
+    /* ===== Back to Top ===== */
+    .back-to-top {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: #21262d;
+      border: 1px solid #30363d;
+      color: #8b949e;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s;
+      z-index: 1100;
+    }
+    .back-to-top:hover { background: #30363d; color: #e6edf3; }
+    .back-to-top.visible { opacity: 1; visibility: visible; }
+    .back-to-top svg { width: 20px; height: 20px; fill: currentColor; }
+
+    /* ===== Heading Anchors ===== */
+    .main-content h2, .main-content h3, .main-content h4 {
+      position: relative;
+    }
+    .main-content h2:target, .main-content h3:target, .main-content h4:target {
+      scroll-margin-top: 72px;
+    }
+    .main-content h1:target { scroll-margin-top: 72px; }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 1280px) {
+      .toc-sidebar { display: none; }
+      .main-wrapper { margin-right: 0; }
+    }
+    @media (max-width: 960px) {
+      .hamburger { display: block; }
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .sidebar-overlay.open {
+        display: block;
+      }
+      .main-wrapper { margin-left: 0; }
+      .main-content { padding: 24px 16px 60px; }
+      .back-to-top { bottom: 20px; right: 20px; }
+    }
+    @media (max-width: 640px) {
+      .topnav { padding: 0 12px; }
+      .topnav-logo { font-size: 0.95rem; }
+      .main-content h1 { font-size: 1.5rem; }
+      .main-content h2 { font-size: 1.25rem; }
+      .main-content h3 { font-size: 1.05rem; }
+      .main-content table { font-size: 0.8rem; }
+      .main-content pre { padding: 12px; font-size: 0.8rem; }
+    }
+
+    /* ===== Print ===== */
+    @media print {
+      .topnav, .sidebar, .toc-sidebar, .back-to-top, .sidebar-overlay { display: none !important; }
+      .main-wrapper { margin: 0 !important; }
+      .main-content { max-width: 100%; padding: 0; }
+      body { background: #fff; color: #000; }
+      .main-content h1, .main-content h2, .main-content h3,
+      .main-content h4, .main-content strong { color: #000; }
+      .main-content p, .main-content li, .main-content td { color: #333; }
+      .main-content a { color: #0969da; }
+      .main-content pre { background: #f6f8fa; border-color: #d0d7de; }
+      .main-content code { color: #000; }
+      .main-content blockquote { border-left-color: #0969da; background: #f6f8fa; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="topnav">
+    <div class="topnav-left">
+      <button class="hamburger" id="hamburger" aria-label="메뉴 열기">
+        <svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+      </button>
+      <a href="{{ '/' | relative_url }}" class="topnav-logo">
+        <svg viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
+        Claude Code CLI 분석
+      </a>
+    </div>
+    <div class="topnav-right">
+      <a href="{{ '/' | relative_url }}" class="topnav-link">홈</a>
+      <a href="https://github.com/pjt3591oo/cladue-code-analysis" class="topnav-link" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </nav>
+
+  <!-- Sidebar Overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Layout -->
+  <div class="layout">
+    <!-- Left Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <!-- Section: 핵심 분석 -->
+      <div class="sidebar-section" data-section="core">
+        <div class="sidebar-section-header" role="button" tabindex="0">
+          핵심 분석
+          <svg class="chevron" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
+        </div>
+        <ul class="sidebar-links">
+          <li><a href="{{ '/architecture' | relative_url }}" data-page="architecture">아키텍처 심층 분석</a></li>
+          <li><a href="{{ '/tools' | relative_url }}" data-page="tools">도구 시스템</a></li>
+          <li><a href="{{ '/commands' | relative_url }}" data-page="commands">명령어 시스템</a></li>
+          <li><a href="{{ '/services' | relative_url }}" data-page="services">서비스 레이어</a></li>
+          <li><a href="{{ '/bridge' | relative_url }}" data-page="bridge">Bridge & Remote</a></li>
+        </ul>
+      </div>
+
+      <!-- Section: 심화 분석 -->
+      <div class="sidebar-section" data-section="deep">
+        <div class="sidebar-section-header" role="button" tabindex="0">
+          심화 분석
+          <svg class="chevron" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
+        </div>
+        <ul class="sidebar-links">
+          <li><a href="{{ '/ui' | relative_url }}" data-page="ui">UI 컴포넌트</a></li>
+          <li><a href="{{ '/security' | relative_url }}" data-page="security">보안 아키텍처</a></li>
+          <li><a href="{{ '/build-and-performance' | relative_url }}" data-page="build-and-performance">빌드 & 성능</a></li>
+          <li><a href="{{ '/hidden-features' | relative_url }}" data-page="hidden-features">숨겨진 기능</a></li>
+          <li><a href="{{ '/module-reference' | relative_url }}" data-page="module-reference">모듈 레퍼런스</a></li>
+        </ul>
+      </div>
+
+      <!-- Section: 전문 분석 -->
+      <div class="sidebar-section" data-section="expert">
+        <div class="sidebar-section-header" role="button" tabindex="0">
+          전문 분석
+          <svg class="chevron" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
+        </div>
+        <ul class="sidebar-links">
+          <li><a href="{{ '/system-prompt' | relative_url }}" data-page="system-prompt">시스템 프롬프트</a></li>
+          <li><a href="{{ '/multi-agent' | relative_url }}" data-page="multi-agent">다중 에이전트</a></li>
+          <li><a href="{{ '/internals' | relative_url }}" data-page="internals">내부 시스템</a></li>
+          <li><a href="{{ '/code-quality' | relative_url }}" data-page="code-quality">코드 품질</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <main class="main-content" id="mainContent">
+        {{ content }}
+      </main>
+      <footer class="site-footer">
+        <p>이 분석은 교육 및 참고 목적으로 작성되었습니다.</p>
+        <p><a href="{{ '/' | relative_url }}">목차로 돌아가기</a></p>
+      </footer>
+    </div>
+
+    <!-- Right Table of Contents -->
+    <nav class="toc-sidebar" id="tocSidebar">
+      <div class="toc-sidebar-header">이 페이지 목차</div>
+      <ul id="tocList"></ul>
+    </nav>
+  </div>
+
+  <!-- Back to Top -->
+  <button class="back-to-top" id="backToTop" aria-label="맨 위로">
+    <svg viewBox="0 0 24 24"><path d="M12 4l-8 8h5v8h6v-8h5z"/></svg>
+  </button>
+
+  <script>
+  (function() {
+    'use strict';
+
+    // ===== Current page detection for sidebar active state =====
+    var currentPath = window.location.pathname.replace(/\/$/, '').replace(/\.html$/, '');
+    var sidebarLinks = document.querySelectorAll('.sidebar-links a');
+    sidebarLinks.forEach(function(link) {
+      var href = link.getAttribute('href').replace(/\/$/, '').replace(/\.html$/, '');
+      if (currentPath === href || currentPath.endsWith(href)) {
+        link.classList.add('active');
+      }
+    });
+
+    // ===== Sidebar section collapse/expand =====
+    var sectionHeaders = document.querySelectorAll('.sidebar-section-header');
+    sectionHeaders.forEach(function(header) {
+      header.addEventListener('click', function() {
+        var section = this.parentElement;
+        section.classList.toggle('collapsed');
+        // Save state
+        var key = 'sidebar_' + section.getAttribute('data-section');
+        localStorage.setItem(key, section.classList.contains('collapsed') ? '1' : '0');
+      });
+      header.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          this.click();
+        }
+      });
+      // Restore state
+      var section = header.parentElement;
+      var key = 'sidebar_' + section.getAttribute('data-section');
+      var saved = localStorage.getItem(key);
+      if (saved === '1') {
+        section.classList.add('collapsed');
+      }
+    });
+
+    // ===== Mobile hamburger menu =====
+    var hamburger = document.getElementById('hamburger');
+    var sidebar = document.getElementById('sidebar');
+    var overlay = document.getElementById('sidebarOverlay');
+
+    function closeSidebar() {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('open');
+    }
+    function openSidebar() {
+      sidebar.classList.add('open');
+      overlay.classList.add('open');
+    }
+    hamburger.addEventListener('click', function() {
+      if (sidebar.classList.contains('open')) {
+        closeSidebar();
+      } else {
+        openSidebar();
+      }
+    });
+    overlay.addEventListener('click', closeSidebar);
+
+    // Close sidebar on nav click (mobile)
+    sidebarLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        if (window.innerWidth <= 960) {
+          closeSidebar();
+        }
+      });
+    });
+
+    // ===== Table of Contents generation =====
+    var mainContent = document.getElementById('mainContent');
+    var tocList = document.getElementById('tocList');
+    var headings = mainContent.querySelectorAll('h2, h3, h4');
+    var tocItems = [];
+
+    headings.forEach(function(heading, index) {
+      // Ensure heading has an ID
+      if (!heading.id) {
+        heading.id = 'heading-' + index;
+      }
+      // Set scroll margin
+      heading.style.scrollMarginTop = '72px';
+
+      var level = heading.tagName.toLowerCase();
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#' + heading.id;
+      a.textContent = heading.textContent;
+      a.className = 'toc-' + level;
+      a.setAttribute('title', heading.textContent);
+      li.appendChild(a);
+      tocList.appendChild(li);
+      tocItems.push({ element: heading, link: a });
+    });
+
+    // Hide TOC sidebar if no headings
+    if (tocItems.length === 0) {
+      var tocSidebar = document.getElementById('tocSidebar');
+      if (tocSidebar) tocSidebar.style.display = 'none';
+      var mainWrapper = document.querySelector('.main-wrapper');
+      if (mainWrapper) mainWrapper.style.marginRight = '0';
+    }
+
+    // ===== Scroll spy for TOC =====
+    var scrollSpyTimer;
+    function updateScrollSpy() {
+      var scrollPos = window.scrollY + 80;
+      var currentIdx = -1;
+      for (var i = 0; i < tocItems.length; i++) {
+        if (tocItems[i].element.offsetTop <= scrollPos) {
+          currentIdx = i;
+        }
+      }
+      tocItems.forEach(function(item, idx) {
+        if (idx === currentIdx) {
+          item.link.classList.add('toc-active');
+        } else {
+          item.link.classList.remove('toc-active');
+        }
+      });
+    }
+
+    window.addEventListener('scroll', function() {
+      clearTimeout(scrollSpyTimer);
+      scrollSpyTimer = setTimeout(updateScrollSpy, 30);
+    }, { passive: true });
+    updateScrollSpy();
+
+    // ===== Back to top button =====
+    var backToTop = document.getElementById('backToTop');
+    var backToTopTimer;
+    window.addEventListener('scroll', function() {
+      clearTimeout(backToTopTimer);
+      backToTopTimer = setTimeout(function() {
+        if (window.scrollY > 400) {
+          backToTop.classList.add('visible');
+        } else {
+          backToTop.classList.remove('visible');
+        }
+      }, 50);
+    }, { passive: true });
+
+    backToTop.addEventListener('click', function() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ===== Smooth scroll for anchor links =====
+    document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+      anchor.addEventListener('click', function(e) {
+        var targetId = this.getAttribute('href').substring(1);
+        var target = document.getElementById(targetId);
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          history.pushState(null, null, '#' + targetId);
+        }
+      });
+    });
+
+  })();
+  </script>
+</body>
+</html>

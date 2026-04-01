@@ -1,0 +1,11 @@
+title: "Claude Code CLI 소스코드 심층 분석"
+description: "Anthropic Claude Code CLI v2.1.88 소스코드의 포괄적 분석 리포트"
+baseurl: "/cladue-code-analysis"
+url: "https://pjt3591oo.github.io"
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+  toc_levels: "2..4"
+plugins:
+  - jekyll-seo-tag
